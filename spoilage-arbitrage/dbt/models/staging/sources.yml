@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw
+    database: ATMOSYNC_DB
+    schema: RAW
+    tables:
+      - name: raw_sensor_data
+        identifier: RAW_SENSOR_DATA
+
+      - name: raw_commodity_prices
+        identifier: RAW_COMMODITY_PRICES
