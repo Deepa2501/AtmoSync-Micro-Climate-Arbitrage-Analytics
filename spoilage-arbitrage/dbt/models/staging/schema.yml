@@ -2,6 +2,8 @@
 version: 2
 
 models:
+
+  # 1. Staging Model - Sensor Data
   - name: stg_sensor_data
     description: "Cleaned and standardized IoT sensor readings."
 
@@ -12,70 +14,151 @@ models:
           - not_null
 
       - name: location
+        description: "Storage site or sensor location."
         data_tests:
           - not_null
 
       - name: temperature_celsius
+        description: "Temperature recorded in Celsius."
         data_tests:
           - not_null
 
       - name: humidity_pct
+        description: "Relative humidity percentage."
         data_tests:
           - not_null
 
       - name: vibration_mm_s
+        description: "Sensor vibration measurement in mm/s."
         data_tests:
           - not_null
 
       - name: event_timestamp
+        description: "Timestamp of the sensor reading."
         data_tests:
           - not_null
 
+
+  # 2. Staging Model - Commodity Prices
   - name: stg_commodity_prices
     description: "Cleaned commodity pricing and volume data."
 
     columns:
       - name: price_date
+        description: "Date of commodity price observation."
         data_tests:
           - not_null
 
       - name: average_price
+        description: "Average commodity market price."
         data_tests:
           - not_null
 
       - name: region
+        description: "Geographical market region."
         data_tests:
           - not_null
 
       - name: product_type
+        description: "Type of agricultural commodity."
         data_tests:
           - not_null
 
       - name: year
+        description: "Year of price observation."
         data_tests:
           - not_null
 
 
+  # 3. Intermediate Model - Spoilage Risk
   - name: int_spoilage_risk
     description: "Environmental quality risk scoring for storage sensor readings."
 
     columns:
       - name: sensor_id
+        description: "Unique identifier of the sensor."
         data_tests:
           - not_null
 
       - name: location
+        description: "Storage facility location."
         data_tests:
           - not_null
 
       - name: quality_risk_score
+        description: "Calculated environmental quality risk score."
         data_tests:
           - not_null
 
       - name: spoilage_risk_level
+        description: "Categorized spoilage risk level."
         data_tests:
           - not_null
 
       - name: environmental_risk
+        description: "Environmental conditions contributing to spoilage risk."
+        data_tests:
+          - not_null
+
+
+  # 4. Intermediate Model - Market Price Comparison
+  - name: int_market_price_comparison
+    description: "Compares average organic and conventional prices across regions."
+
+    columns:
+      - name: region
+        description: "Geographical market region."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: organic_average_price
+        description: "Average price of organic commodities."
+        data_tests:
+          - not_null
+
+      - name: conventional_average_price
+        description: "Average price of conventional commodities."
+        data_tests:
+          - not_null
+
+      - name: price_difference
+        description: "Difference between organic and conventional prices."
+        data_tests:
+          - not_null
+
+      - name: organic_price_premium_pct
+        description: "Percentage premium of organic commodity prices."
+        data_tests:
+          - not_null
+
+
+  # 5. Intermediate Model - Commodity Price Trends
+  - name: int_commodity_price_trends
+    description: "Tracks historical commodity price movements by region and product type."
+
+    columns:
+      - name: price_date
+        description: "Date of commodity price observation."
+        data_tests:
+          - not_null
+
+      - name: region
+        description: "Geographical market region."
+        data_tests:
+          - not_null
+
+      - name: product_type
+        description: "Type of agricultural commodity."
+        data_tests:
+          - not_null
+
+      - name: daily_average_price
+        description: "Daily average commodity price."
+        data_tests:
+          - not_null
+
+      - name: daily_total_volume
+        description: "Total commodity trading volume for the day."
         data_tests:
           - not_null
