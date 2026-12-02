@@ -1,0 +1,26 @@
+﻿services:
+  superset:
+    image: apache/superset:latest
+    container_name: atmosync-superset
+    ports:
+      - "8088:8088"
+    environment:
+      SUPERSET_SECRET_KEY: "atmosync-local-development-secret-key-change-before-production"
+    volumes:
+      - superset-data:/app/superset_home
+    command: >
+      /bin/sh -c "
+      superset db upgrade &&
+      superset fab create-admin
+      --username admin
+      --firstname AtmoSync
+      --lastname Admin
+      --email admin@atmosync.local
+      --password ChangeMe123! || true &&
+      superset init &&
+      /usr/bin/run-server.sh
+      "
+    restart: unless-stopped
+
+volumes:
+  superset-data:
