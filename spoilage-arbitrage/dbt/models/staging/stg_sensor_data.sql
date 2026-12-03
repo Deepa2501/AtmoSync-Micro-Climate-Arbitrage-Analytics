@@ -1,3 +1,4 @@
+
 WITH source_data AS (
 
     SELECT
@@ -11,6 +12,20 @@ WITH source_data AS (
 
     FROM {{ source('raw', 'raw_sensor_data') }}
 
+),
+
+normalized_timestamps AS (
+
+    SELECT
+        *,
+        CONVERT_TIMEZONE(
+            'America/Los_Angeles',
+            'UTC',
+            INGESTED_AT
+        ) AS ingested_at_utc
+
+    FROM source_data
+
 )
 
 SELECT
@@ -23,11 +38,12 @@ SELECT
 
     EVENT_TIMESTAMP AS event_timestamp,
     INGESTED_AT AS ingested_at,
+    ingested_at_utc,
 
     DATEDIFF(
         'second',
-        EVENT_TIMESTAMP,
-        INGESTED_AT
+        EVENT_TIMESTAMP::TIMESTAMP_NTZ,
+        ingested_at_utc
     ) AS ingestion_lag_seconds
 
-FROM source_data
+FROM normalized_timestamps
