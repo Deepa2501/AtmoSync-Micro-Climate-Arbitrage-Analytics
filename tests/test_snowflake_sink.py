@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from streaming.consumers.snowflake_sink_consumer import (
     validate_sensor_reading,
     insert_sensor_reading,
-    INSERT_SENSOR_SQL
+    MERGE_SENSOR_SQL
 )
 
 
@@ -79,7 +79,8 @@ def test_non_dictionary_message_rejected():
         validate_sensor_reading([])
 
 
-def test_snowflake_insert_uses_parameterized_query():
+def test_snowflake_merge_uses_parameterized_query():
+
     class MockCursor:
         def __init__(self):
             self.executed_query = None
@@ -100,7 +101,25 @@ def test_snowflake_insert_uses_parameterized_query():
         datetime(2026, 11, 22, 1, 0, tzinfo=timezone.utc)
     )
 
-    insert_sensor_reading(cursor, sensor_data)
+    partition = 2
+    offset = 13
 
-    assert cursor.executed_query == INSERT_SENSOR_SQL
-    assert cursor.executed_data == sensor_data
+    insert_sensor_reading(
+        cursor,
+        sensor_data,
+        partition,
+        offset
+    )
+
+    assert cursor.executed_query == MERGE_SENSOR_SQL
+
+    assert cursor.executed_data == (
+        *sensor_data,
+        partition,
+        offset
+    )
+
+    assert len(cursor.executed_data) == 8
+    assert "MERGE INTO" in cursor.executed_query
+    assert "KAFKA_PARTITION" in cursor.executed_query
+    assert "KAFKA_OFFSET" in cursor.executed_query

@@ -2,8 +2,8 @@
 """
 AtmoSync Kafka-to-Snowflake Sink Consumer.
 
-Consumes IoT sensor readings from Kafka, validates them,
-and stores valid records in Snowflake RAW_SENSOR_DATA.
+Consumes, validates, and stores Kafka sensor readings
+in Snowflake using idempotent MERGE operations.
 """
 
 import json
@@ -18,18 +18,46 @@ from config.snowflake_connection import get_snowflake_connection
 
 SINK_CONSUMER_GROUP_ID = "atmosync-snowflake-sink"
 
-INSERT_SENSOR_SQL = """
-    INSERT INTO ATMOSYNC_DB.RAW.RAW_SENSOR_DATA (
-        SENSOR_ID,
-        LOCATION,
-        TEMPERATURE,
-        HUMIDITY,
-        VIBRATION,
-        EVENT_TIMESTAMP
-    )
-    VALUES (%s, %s, %s, %s, %s, %s)
-"""
 
+
+MERGE_SENSOR_SQL = """
+    MERGE INTO ATMOSYNC_DB.RAW.RAW_SENSOR_DATA AS target
+    USING (
+        SELECT
+            %s AS SENSOR_ID,
+            %s AS LOCATION,
+            %s AS TEMPERATURE,
+            %s AS HUMIDITY,
+            %s AS VIBRATION,
+            %s AS EVENT_TIMESTAMP,
+            %s AS KAFKA_PARTITION,
+            %s AS KAFKA_OFFSET
+    ) AS source
+    ON target.KAFKA_PARTITION = source.KAFKA_PARTITION
+       AND target.KAFKA_OFFSET = source.KAFKA_OFFSET
+
+    WHEN NOT MATCHED THEN
+        INSERT (
+            SENSOR_ID,
+            LOCATION,
+            TEMPERATURE,
+            HUMIDITY,
+            VIBRATION,
+            EVENT_TIMESTAMP,
+            KAFKA_PARTITION,
+            KAFKA_OFFSET
+        )
+        VALUES (
+            source.SENSOR_ID,
+            source.LOCATION,
+            source.TEMPERATURE,
+            source.HUMIDITY,
+            source.VIBRATION,
+            source.EVENT_TIMESTAMP,
+            source.KAFKA_PARTITION,
+            source.KAFKA_OFFSET
+        )
+"""
 
 def validate_sensor_reading(data):
     """Validate and normalize an incoming sensor reading."""
@@ -93,24 +121,35 @@ def validate_sensor_reading(data):
     )
 
 
-def insert_sensor_reading(cursor, sensor_data):
-    """Insert one validated sensor reading into Snowflake."""
+def insert_sensor_reading(cursor, sensor_data, partition, offset):
+    """Merge one Kafka message into Snowflake."""
 
-    cursor.execute(INSERT_SENSOR_SQL, sensor_data)
+    parameters = (
+        *sensor_data,
+        partition,
+        offset
+    )
+
+    cursor.execute(MERGE_SENSOR_SQL, parameters)
 
 
 def run_sink_consumer(total_records=10):
-    """Consume Kafka messages and insert them into Snowflake."""
+    """Consume Kafka messages and safely store them in Snowflake."""
 
     consumer = None
     connection = None
     cursor = None
+
     received = 0
-    inserted = 0
+    processed = 0
     rejected = 0
 
     try:
         connection = get_snowflake_connection()
+
+        # Explicit transaction control.
+        connection.autocommit(False)
+
         cursor = connection.cursor()
 
         consumer_config = {
@@ -136,6 +175,9 @@ def run_sink_consumer(total_records=10):
             if message.error():
                 raise KafkaException(message.error())
 
+            partition = message.partition()
+            offset = message.offset()
+
             try:
                 raw_data = json.loads(
                     message.value().decode("utf-8")
@@ -146,8 +188,6 @@ def run_sink_consumer(total_records=10):
             except (ValueError, UnicodeDecodeError) as error:
                 print(f"Rejected invalid message: {error}")
 
-                # Skip malformed messages to avoid repeatedly
-                # processing the same invalid record.
                 consumer.commit(
                     message=message,
                     asynchronous=False
@@ -157,20 +197,33 @@ def run_sink_consumer(total_records=10):
                 received += 1
                 continue
 
-            # Insert into Snowflake before committing Kafka offset.
-            insert_sensor_reading(cursor, sensor_data)
-            connection.commit()
+            try:
+                insert_sensor_reading(
+                    cursor,
+                    sensor_data,
+                    partition,
+                    offset
+                )
 
+                # Commit Snowflake before committing Kafka offset.
+                connection.commit()
+
+            except Exception:
+                connection.rollback()
+                raise
+
+            # Kafka can replay the message if offset commit fails.
             consumer.commit(
                 message=message,
                 asynchronous=False
             )
 
-            inserted += 1
+            processed += 1
             received += 1
 
             print(
-                f"Inserted sensor reading: {sensor_data[0]}"
+                f"Processed sensor: {sensor_data[0]} | "
+                f"Partition: {partition} | Offset: {offset}"
             )
 
     except KeyboardInterrupt:
@@ -187,8 +240,8 @@ def run_sink_consumer(total_records=10):
             connection.close()
 
         print("\nSnowflake Sink Consumer completed.")
-        print(f"Messages processed: {received}")
-        print(f"Records inserted: {inserted}")
+        print(f"Total messages received: {received}")
+        print(f"Valid messages processed: {processed}")
         print(f"Messages rejected: {rejected}")
 
 
