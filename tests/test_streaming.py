@@ -1,5 +1,10 @@
 
-from streaming.simulators.iot_simulator import generate_sensor_reading
+
+from streaming.simulators.iot_simulator import (
+    generate_sensor_reading,
+    LOCATIONS,
+    SENSORS,
+)
 
 
 def test_sensor_reading_structure():
@@ -11,7 +16,8 @@ def test_sensor_reading_structure():
         "temperature",
         "humidity",
         "vibration",
-        "timestamp"
+        "timestamp",
+        "anomaly_type",
     ]
 
     for field in required_fields:
@@ -22,15 +28,18 @@ def test_sensor_reading_values():
     reading = generate_sensor_reading()
 
     assert reading["sensor_id"].startswith("SENSOR-")
-    assert reading["location"] in [
-        "New York",
-        "Los Angeles",
-        "Chicago"
-    ]
+    assert reading["location"] in LOCATIONS
 
-    assert 15 <= reading["temperature"] <= 40
-    assert 30 <= reading["humidity"] <= 90
-    assert 0 <= reading["vibration"] <= 10
+    assert 18 <= reading["temperature"] <= 42
+    assert 40 <= reading["humidity"] <= 95
+    assert 0.1 <= reading["vibration"] <= 10
+
+    assert reading["anomaly_type"] in [
+        "NORMAL",
+        "HVAC_DRIFT",
+        "HUMIDITY_SPIKE",
+        "VIBRATION_SURGE",
+    ]
 
 
 def test_sensor_reading_timestamp():
@@ -38,3 +47,14 @@ def test_sensor_reading_timestamp():
 
     assert isinstance(reading["timestamp"], str)
     assert "T" in reading["timestamp"]
+
+
+def test_six_storage_locations():
+    assert len(LOCATIONS) == 6
+
+
+def test_three_sensors_per_location():
+    assert len(SENSORS) == 6
+
+    for location in LOCATIONS:
+        assert len(SENSORS[location]) == 3
