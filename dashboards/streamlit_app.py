@@ -1,9 +1,15 @@
+"""
+AtmoSync - Integrated Micro-Climate Arbitrage Analytics Dashboard.
+
+Combines Snowflake sensor monitoring with local commodity,
+weather, spoilage-risk and arbitrage analytics.
+"""
 import sys
 from pathlib import Path
 
-import streamlit as st
 import pandas as pd
 import plotly.express as px
+import streamlit as st
 
 # Add project root to Python import path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -15,25 +21,6 @@ DATA_DIR = PROJECT_ROOT / "data" / "processed"
 
 from analytics.exploratory_analysis.sensor_data import fetch_sensor_data
 from analytics.exploratory_analysis.data_cleaning import clean_sensor_data
-
-
-"""
-AtmoSync - Integrated Micro-Climate Arbitrage Analytics Dashboard.
-
-Combines Snowflake sensor monitoring with local commodity,
-weather, spoilage-risk and arbitrage analytics.
-"""
-
-from pathlib import Path
-
-import pandas as pd
-import plotly.express as px
-import streamlit as st
-
-from analytics.exploratory_analysis.sensor_data import fetch_sensor_data
-from analytics.exploratory_analysis.data_cleaning import clean_sensor_data
-
-
 # --------------------------------------------------
 # CONFIGURATION
 # --------------------------------------------------
