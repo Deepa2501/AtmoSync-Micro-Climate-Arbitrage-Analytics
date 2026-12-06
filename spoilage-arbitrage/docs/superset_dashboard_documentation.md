@@ -1,4 +1,4 @@
-﻿# AtmoSync - Superset Dashboard Documentation
+# AtmoSync - Superset Dashboard Documentation
 
 ## 1. Project Overview
 
@@ -288,3 +288,76 @@ environmental risks and commodity market trends.
 
 It will help demonstrate the complete workflow
 from sensor data ingestion to analytical visualization.
+
+## 16. Docker Health Monitoring and Troubleshooting
+
+The Superset application runs inside a Docker container
+named atmosync-superset.
+
+### 16.1 Container Health Verification
+
+Docker provides a built-in health-check mechanism
+for monitoring the Superset application.
+
+The configured health-check command is:
+
+`/app/docker/docker-healthcheck.sh`
+
+Check the container health status:
+
+`docker inspect --format '{{.State.Health.Status}}' atmosync-superset`
+
+### 16.2 Container Status Monitoring
+
+Inspect the running container:
+
+`docker ps --filter "name=atmosync-superset"`
+
+Inspect all containers:
+
+`docker ps -a`
+
+### 16.3 Container Log Monitoring
+
+View recent application logs:
+
+`docker logs --tail 40 atmosync-superset`
+
+Monitor logs continuously:
+
+`docker logs -f atmosync-superset`
+
+### 16.4 Resource Utilization Monitoring
+
+Monitor container resource usage:
+
+`docker stats atmosync-superset --no-stream`
+
+This command displays CPU usage, memory consumption,
+network activity and process information.
+
+### 16.5 Docker Compose Configuration Validation
+
+Validate the Docker Compose configuration:
+
+`docker compose -f spoilage-arbitrage/docker/superset-compose.yml config`
+
+### 16.6 Application Availability
+
+The local Superset application is accessible at:
+
+http://localhost:8088
+
+### 16.7 Basic Troubleshooting
+
+If Docker is unavailable, verify that Docker Desktop is running.
+
+If the Superset container stops, inspect its status
+and application logs before restarting it.
+
+Restart the Compose service using:
+
+`docker compose -f spoilage-arbitrage/docker/superset-compose.yml restart`
+
+After troubleshooting, verify container health,
+application logs and resource utilization.
