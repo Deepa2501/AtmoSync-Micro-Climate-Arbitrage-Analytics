@@ -1,4 +1,3 @@
-
 # AtmoSync Kafka-to-Snowflake Sink Consumer
 
 ## Overview
@@ -108,3 +107,69 @@ Live end-to-end testing requires:
 - The RAW_SENSOR_DATA table created in Snowflake
 
 Unit tests can run independently using mocked database operations.
+
+## Live End-to-End Integration Test (December 6, 2026)
+
+A live Kafka-to-Snowflake integration test was successfully executed using the configured Kafka broker and Snowflake database.
+
+### Test Environment
+
+- Kafka topic: `iot.sensor.readings`
+- Kafka broker: `localhost:9092`
+- Snowflake database: `ATMOSYNC_DB`
+- Snowflake schema: `RAW`
+- Target table: `RAW_SENSOR_DATA`
+- Dedicated consumer group: `atmosync-e2e-test-20261206`
+
+### Test Execution
+
+1. Generated a simulated IoT sensor reading for New York.
+2. Published the JSON message to Kafka.
+3. Confirmed delivery to partition 0, offset 6.
+4. Consumed the exact message using a dedicated consumer group.
+5. Validated sensor fields and timestamp.
+6. Executed the Snowflake MERGE operation.
+7. Successfully committed the Snowflake transaction.
+8. Successfully committed the Kafka offset.
+9. Independently verified the inserted record in Snowflake.
+
+### Verified Sensor Record
+
+| Field | Value |
+|---|---|
+| SENSOR_ID | SENSOR-NEW-001 |
+| LOCATION | New York |
+| TEMPERATURE | 25.84 |
+| HUMIDITY | 56.97 |
+| VIBRATION | 3.22 |
+| KAFKA_PARTITION | 0 |
+| KAFKA_OFFSET | 6 |
+
+### Integration Test Results
+
+- Kafka message delivery: Successful
+- Sensor validation: Successful
+- Snowflake MERGE: Successful
+- Snowflake transaction commit: Successful
+- Kafka offset commit: Successful
+- Snowflake record verification: Successful
+- Records before test: 22
+- Records after test: 23
+
+The original Snowflake sink consumer group was not used for this isolated integration test.
+
+### Automated Test Results
+
+Executed:
+
+```bash
+python -m pytest -v
+```
+
+**Result: 17 tests passed, 0 failed.**
+
+The live integration test was performed separately from automated unit tests and verified actual Kafka message delivery and Snowflake database insertion.
+
+### Conclusion
+
+The live end-to-end integration test confirmed that simulated IoT sensor readings can be published to Apache Kafka, consumed, validated, and successfully persisted in Snowflake using the MERGE-based sink implementation.
