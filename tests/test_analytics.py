@@ -178,3 +178,25 @@ def test_spoilage_risk_does_not_modify_original(weather_data):
     calculate_spoilage_risk(weather_data)
 
     pd.testing.assert_frame_equal(weather_data, original)
+
+
+def test_arbitrage_zero_net_margin_is_not_profitable():
+    df = pd.DataFrame({
+        "date": pd.to_datetime([
+            "2026-01-01",
+            "2026-01-01",
+        ]),
+        "region": ["North", "South"],
+        "type": ["conventional", "conventional"],
+        "average_price": [2.00, 2.28],
+    })
+
+    result = detect_arbitrage_opportunities(df)
+
+    assert len(result) == 1
+    assert result.iloc[0]["gross_spread"] == 0.28
+    assert result.iloc[0]["estimated_net_margin"] == 0.0
+    assert (
+        result.iloc[0]["opportunity"]
+        == "Not Profitable Under Assumptions"
+    )
