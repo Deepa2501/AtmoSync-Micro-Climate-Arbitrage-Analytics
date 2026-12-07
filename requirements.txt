@@ -1,51 +1,27 @@
-
+﻿
 # ==========================================
-# AtmoSync - Python Dependencies
+# AtmoSync - Micro-Climate Arbitrage Analytics
+# Project Dependencies
 # ==========================================
 
-# Data Processing & Analysis
-pandas
-numpy
-scipy
+# Data Processing and Analysis
+pandas==2.3.3
+numpy==2.2.6
+scipy==1.15.3
 
-# API Requests & Data Ingestion
-requests
-httpx
-python-dotenv
+# Data Visualization
+matplotlib==3.10.9
+seaborn==0.13.2
+plotly==7.1.0
+
+# Interactive Dashboard
+streamlit==1.65.0
+
+# Snowflake Data Warehouse
+snowflake-connector-python==4.8.0
 
 # Kafka Streaming
-confluent-kafka
+confluent-kafka==2.16.2
 
-# Snowflake Connectivity
-snowflake-connector-python[pandas]
-snowflake-sqlalchemy
-cryptography
-
-# dbt Transformation
-dbt-snowflake
-
-# Data Validation
-pydantic
-pandera
-
-# Analytics & Visualization
-plotly
-matplotlib
-seaborn
-
-# Machine Learning & Forecasting
-scikit-learn
-statsmodels
-xgboost
-
-# Logging & Utilities
-python-dateutil
-PyYAML
-
-# Testing
-pytest
-pytest-cov
-
-# Code Quality
-black
-flake8
+# Environment Configuration
+python-dotenv==1.2.4
