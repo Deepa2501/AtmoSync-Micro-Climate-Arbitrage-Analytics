@@ -200,3 +200,55 @@ def test_arbitrage_zero_net_margin_is_not_profitable():
         result.iloc[0]["opportunity"]
         == "Not Profitable Under Assumptions"
     )
+
+# ---------------- ARBITRAGE INPUT VALIDATION TESTS ----------------
+
+def test_arbitrage_rejects_non_dataframe_input():
+    with pytest.raises(TypeError, match="pandas DataFrame"):
+        detect_arbitrage_opportunities([1, 2, 3])
+
+
+def test_arbitrage_rejects_missing_columns():
+    df = pd.DataFrame({
+        "date": ["2026-01-01"],
+        "region": ["North"],
+    })
+
+    with pytest.raises(ValueError, match="Missing required columns"):
+        detect_arbitrage_opportunities(df)
+
+
+def test_arbitrage_rejects_missing_values():
+    df = pd.DataFrame({
+        "date": ["2026-01-01", "2026-01-01"],
+        "region": ["North", "South"],
+        "type": ["conventional", "conventional"],
+        "average_price": [2.0, None],
+    })
+
+    with pytest.raises(ValueError, match="missing values"):
+        detect_arbitrage_opportunities(df)
+
+
+def test_arbitrage_rejects_non_numeric_prices():
+    df = pd.DataFrame({
+        "date": ["2026-01-01", "2026-01-01"],
+        "region": ["North", "South"],
+        "type": ["conventional", "conventional"],
+        "average_price": ["invalid", "2.5"],
+    })
+
+    with pytest.raises(TypeError, match="numeric values"):
+        detect_arbitrage_opportunities(df)
+
+
+def test_arbitrage_rejects_negative_prices():
+    df = pd.DataFrame({
+        "date": ["2026-01-01", "2026-01-01"],
+        "region": ["North", "South"],
+        "type": ["conventional", "conventional"],
+        "average_price": [-2.0, 2.5],
+    })
+
+    with pytest.raises(ValueError, match="negative values"):
+        detect_arbitrage_opportunities(df)
