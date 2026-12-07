@@ -34,7 +34,8 @@ The AtmoSync data pipeline follows these stages:
 5. dbt transforms raw data into analytical models.
 6. Apache Superset connects to Snowflake.
 7. Superset datasets are used to create analytical charts.
-8. Charts are intended to be organized into a dashboard.
+8. Analytical charts are organized into the published
+   AtmoSync Micro-Climate Intelligence Dashboard.
 
 ## 4. Snowflake Data Warehouse
 
@@ -221,23 +222,27 @@ The query returned seven dbt model names.
 This confirms that the analytical models
 are present in the Snowflake schema.
 
-## 11. Dashboard Development Objectives
+## 11. Dashboard Development and Implementation
 
-The planned AtmoSync dashboard will include:
+The AtmoSync dashboard has been implemented and published
+in Apache Superset.
+
+Implemented visualizations include:
 
 - Total sensor readings
-- Storage location analysis
-- Temperature monitoring
-- Humidity monitoring
-- Environmental risk distribution
+- Average temperature
+- Average humidity
+- Average vibration
+- Location-wise sensor analysis
+- Sensor readings over time
 - Spoilage risk distribution
-- Commodity price trends
-- Market price comparisons
+- Environmental risk distribution
 
-The dashboard is intended to provide
-a consolidated view of environmental
-and commodity market analytics.
+The dashboard consolidates sensor monitoring
+and environmental risk analytics.
 
+Further enhancements may include commodity price trends,
+market price comparisons and additional visualizations.
 ## 12. Testing and Validation
 
 The following checks have been performed:
@@ -250,6 +255,10 @@ The following checks have been performed:
 - Seven analytical models confirmed.
 - Spoilage risk chart created.
 - Environmental risk chart created.
+- Four sensor KPI visualizations created.
+- Location-wise Sensor Analysis chart created.
+- Sensor Readings Over Time chart created.
+- AtmoSync dashboard successfully published.
 
 ## 13. Security Considerations
 
@@ -272,13 +281,16 @@ Completed:
 - Analytical schema verification.
 - Spoilage Risk Distribution chart.
 - Environmental Risk Distribution chart.
-- Initial dashboard creation.
+- Four sensor KPI visualizations.
+- Location-wise Sensor Analysis chart.
+- Sensor Readings Over Time chart.
+- Dashboard layout and publication.
+- Docker health monitoring documentation.
 
-In progress:
-- Final dashboard layout.
-- Adding and arranging charts.
-- Additional analytical visualizations.
-- Dashboard validation and screenshots.
+Further enhancements:
+- Additional commodity market visualizations.
+- Dashboard styling and layout improvements.
+- Additional analytical insights and validation.
 
 ## 15. Expected Outcome
 
@@ -361,3 +373,82 @@ Restart the Compose service using:
 
 After troubleshooting, verify container health,
 application logs and resource utilization.
+
+## 17. Implemented Sensor Monitoring Dashboard
+
+The AtmoSync Micro-Climate Intelligence Dashboard has been
+successfully created and published in Apache Superset.
+
+### 17.1 Sensor Dataset
+
+The sensor monitoring charts use the following dataset:
+
+- Superset Connection: AtmoSync Snowflake
+- Database: ATMOSYNC_DB
+- Schema: RAW
+- Table: RAW_SENSOR_DATA
+
+### 17.2 Implemented KPI Charts
+
+The following KPI visualizations have been created:
+
+1. Total Sensor Readings
+   - Chart type: Big Number
+   - Metric: COUNT(*)
+
+2. Average Temperature
+   - Chart type: Big Number
+   - Metric: AVG(TEMPERATURE)
+
+3. Average Humidity
+   - Chart type: Big Number
+   - Metric: AVG(HUMIDITY)
+
+4. Average Vibration
+   - Chart type: Big Number
+   - Metric: AVG(VIBRATION)
+
+### 17.3 Sensor Analysis Charts
+
+The following analytical visualizations have been implemented:
+
+1. Location-wise Sensor Analysis
+   - Chart type: Bar Chart
+   - Dimension: LOCATION
+   - Metric: COUNT(*)
+   - Purpose: Compare sensor readings across monitored locations.
+
+2. Sensor Readings Over Time
+   - Chart type: Line Chart
+   - Time column: EVENT_TIMESTAMP
+   - Metric: COUNT(*)
+   - Row limit: 100
+   - Purpose: Visualize sensor reading activity over time.
+
+### 17.4 Existing Analytical Visualizations
+
+The dashboard also retains previously created analytical
+visualizations, including:
+
+- Spoilage Risk Distribution
+- Environmental Risk Distribution
+
+These charts support environmental monitoring and spoilage
+risk analysis.
+
+### 17.5 Dashboard Publication Status
+
+The AtmoSync Micro-Climate Intelligence Dashboard
+was successfully published in Apache Superset.
+
+The published dashboard brings together sensor KPIs,
+location-based analysis, time-series monitoring
+and existing environmental risk visualizations.
+
+### 17.6 Implementation Outcome
+
+The dashboard implementation demonstrates the integration
+of Snowflake sensor data with Apache Superset.
+
+It provides a consolidated interface for monitoring
+sensor readings and analyzing environmental conditions.
