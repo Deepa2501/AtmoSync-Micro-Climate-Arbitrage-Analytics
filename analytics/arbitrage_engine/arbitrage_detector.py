@@ -28,6 +28,42 @@ TRANSACTION_COST_PER_UNIT = 0.03
 def detect_arbitrage_opportunities(df):
     """Find lowest and highest priced regions for each date and type."""
 
+    required_columns = {
+        "date",
+        "region",
+        "type",
+        "average_price",
+    }
+
+    if not isinstance(df, pd.DataFrame):
+        raise TypeError("Input must be a pandas DataFrame.")
+
+    missing_columns = required_columns - set(df.columns)
+
+    if missing_columns:
+        raise ValueError(
+            f"Missing required columns: {sorted(missing_columns)}"
+        )
+
+    if df.empty:
+        return pd.DataFrame()
+
+    if df[list(required_columns)].isnull().any().any():
+        raise ValueError(
+            "Input contains missing values in required columns."
+        )
+
+    if not pd.api.types.is_numeric_dtype(df["average_price"]):
+        raise TypeError("average_price must contain numeric values.")
+
+    if not pd.Series(df["average_price"]).map(
+        lambda value: pd.notna(value) and abs(value) != float("inf")
+    ).all():
+        raise ValueError("average_price must contain finite values.")
+
+    if (df["average_price"] < 0).any():
+        raise ValueError("average_price cannot contain negative values.")
+
     results = []
 
     grouped = df.groupby(["date", "type"])
@@ -174,3 +210,13 @@ if __name__ == "__main__":
         plot_arbitrage_opportunities(opportunities)
 
     print("\nArbitrage Analysis Completed!")
+
+
+
+
+
+
+
+
+
+
